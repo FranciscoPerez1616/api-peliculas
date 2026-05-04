@@ -1,28 +1,27 @@
 import express from "express";
 import movieRoutes from "./routes/movieRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+import verifyToken from "./middlewares/authMiddleware.js";
 
 const app = express();
 
 app.use(express.json());
 
+// ===== LOGGER =====
 const logger = (req, res, next) => {
   console.log(req.method + " " + req.url);
   next();
 };
 
-const apiKey = (req, res, next) => {
-  const key = req.query.key;
-
-  if (key === "12345") {
-    next();
-  } else {
-    res.status(403).json({ error: "API Key inválida" });
-  }
-};
-
 app.use(logger);
-app.use("/api", apiKey, movieRoutes);
 
+// ===== RUTAS =====
+app.use("/auth", authRoutes);
+
+// proteger API con token
+app.use("/api", verifyToken, movieRoutes);
+
+// ===== SERVIDOR =====
 app.listen(3000, () => {
   console.log("Servidor corriendo en http://localhost:3000");
 });
